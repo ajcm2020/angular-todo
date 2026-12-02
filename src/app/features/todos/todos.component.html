@@ -1,0 +1,53 @@
+<div class="todos-container">
+  <h1>TODO List</h1>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <form (ngSubmit)="addTodo()" class="add-form">
+    <input
+      [(ngModel)]="newTitle"
+      name="newTitle"
+      placeholder="What needs to be done?"
+      aria-label="New todo title"
+    />
+    <button type="submit">Add</button>
+  </form>
+
+  @if (isLoading()) {
+    <p class="loading">Loading...</p>
+  } @else if (todos().length === 0) {
+    <p class="empty">No todos yet. Add one above!</p>
+  } @else {
+    <ul class="todo-list">
+      @for (todo of todos(); track todo.id) {
+        <li [class.done]="todo.done">
+          <input
+            type="checkbox"
+            [checked]="todo.done"
+            (change)="toggleDone(todo)"
+            [attr.aria-label]="'Mark ' + todo.title + ' as done'"
+          />
+
+          @if (editingId === todo.id) {
+            <input
+              [(ngModel)]="editingTitle"
+              name="editingTitle"
+              class="edit-input"
+              (keyup.enter)="saveEdit(todo)"
+              (keyup.escape)="cancelEdit()"
+              autofocus
+            />
+            <button (click)="saveEdit(todo)">Save</button>
+            <button (click)="cancelEdit()">Cancel</button>
+          } @else {
+            <span class="title" (dblclick)="startEdit(todo)">{{ todo.title }}</span>
+            <button (click)="startEdit(todo)" aria-label="Edit todo">Edit</button>
+            <button class="delete" (click)="deleteTodo(todo.id)" aria-label="Delete todo">Delete</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
